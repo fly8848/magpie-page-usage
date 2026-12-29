@@ -4,7 +4,15 @@ Fork of [`@magpie-community/page-usage`](https://github.com/magpie-community/plu
 
 - **Cache read is its own tile** — input, output and cache read are big numbers instead of small text under Token; the cache tile also shows the hit rate.
 - **Chinese units** — in a Chinese UI numbers from 10,000 use 万 and from 100,000,000 use 亿 (`249.8M → 2.5亿`).
-- **Vendor-prefixed model names merge** — `deepseek/deepseek-v4.1-flash` is counted under `deepseek-v4.1-flash` when that model is already in the list.
+- **Model name mapping (aliases)** — a name in the plugin's `aliases` option is counted under the model it maps to, e.g. `{"deepseek/deepseek-v4.1-flash": "deepseek-v4.1-flash"}`. Nothing is merged unless you map it.
+
+## Options
+
+```json
+{ "period": "30d", "sort": "tokens", "aliases": { "deepseek/deepseek-v4.1-flash": "deepseek-v4.1-flash" } }
+```
+
+Set them with `magpie plugin options <path or spec> '<json>'`.
 
 Everything else (periods, sorts, the single `usage:summary` read) is the same as upstream.
 

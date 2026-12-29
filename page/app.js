@@ -40,7 +40,7 @@
       }
       return d;
     }));
-    const rows = V.rows(s, state.sort, lang);
+    const rows = V.rows(s, state.sort, lang, opts.aliases);
     $("empty").hidden = rows.length > 0;
     $("empty").textContent = V.text(lang).noCalls;
     $("models").replaceChildren(...rows.map((r) => {

@@ -79,27 +79,21 @@
   // provider a model went through (and each place a provider went to), each
   // named by the model alone, so a model served by two providers came twice
   // under one name (#1580). They are summed into one.
-  // A vendor-prefixed spelling of a model the list already names, such as
-  // "deepseek/deepseek-v4.1-flash" beside "deepseek-v4.1-flash", is summed
-  // into that model too.
-  function models(s) {
+  // aliases is the user's mapping of one model name to the model it is
+  // counted under, from the plugin's options: { "deepseek/deepseek-v4.1-flash":
+  // "deepseek-v4.1-flash" }. A name without one is its own row.
+  function models(s, aliases) {
     const list = Array.isArray(s.models) ? s.models : [];
-    const names = new Map();
-    for (const m of list) {
-      const name = String(m?.model || "?");
-      if (!names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
-    }
-    const canon = (name) => {
-      const i = name.lastIndexOf("/");
-      if (i > 0 && i < name.length - 1) {
-        const hit = names.get(name.slice(i + 1).toLowerCase());
-        if (hit) return hit;
+    const map = new Map();
+    if (aliases && typeof aliases === "object" && !Array.isArray(aliases)) {
+      for (const [from, to] of Object.entries(aliases)) {
+        if (typeof to === "string" && to.trim() && from.trim()) map.set(from.trim().toLowerCase(), to.trim());
       }
-      return name;
-    };
+    }
     const by = new Map();
     for (const m of list) {
-      const model = canon(String(m?.model || "?"));
+      const name = String(m?.model || "?");
+      const model = map.get(name.toLowerCase()) || name;
       const one = by.get(model) || { model, calls: 0, input: 0, output: 0, cost: 0 };
       one.calls += Number(m?.calls) || 0;
       one.input += Number(m?.input) || 0;
@@ -112,10 +106,10 @@
 
   // rows are the models, by sort: [{ name, value, detail, share }], share
   // being the bar's width, 0–1, of the first row's
-  function rows(s, sort, lang) {
+  function rows(s, sort, lang, aliases) {
     if (!SORTS.includes(sort)) sort = "tokens";
     const of = (m) => (sort === "calls" ? m.calls : sort === "cost" ? m.cost : m.input + m.output);
-    const list = models(s).sort((a, b) => of(b) - of(a) || a.model.localeCompare(b.model));
+    const list = models(s, aliases).sort((a, b) => of(b) - of(a) || a.model.localeCompare(b.model));
     const top = list.length ? of(list[0]) : 0;
     return list.map((m) => ({
       name: String(m.model || "?"),

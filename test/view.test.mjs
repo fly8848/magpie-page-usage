@@ -47,12 +47,18 @@ test("tiles show cache read as its own tile, not in small text", () => {
   assert.equal(zh[2].sub, "")
 })
 
-test("a vendor-prefixed model spelling is merged into the model already listed", () => {
-  const rows = V.rows(summary, "tokens", "zh-CN")
+test("aliases option maps one model name to the model it is counted under", () => {
+  // without the mapping the prefixed name is its own row
+  assert.deepEqual(V.rows(summary, "tokens", "zh-CN").map((r) => r.name), ["deepseek-v4.1-flash", "deepseek/deepseek-v4.1-flash", "hy4.1-flash"])
+  const aliases = { "deepseek/deepseek-v4.1-flash": "deepseek-v4.1-flash" }
+  const rows = V.rows(summary, "tokens", "zh-CN", aliases)
   assert.deepEqual(rows.map((r) => r.name), ["deepseek-v4.1-flash", "hy4.1-flash"])
   assert.equal(rows[0].value, "2亿")
   assert.equal(rows[0].detail, "2.99万 调用")
-  // an unknown prefix keeps its own row
+  // keys match without regard to case; an empty target is ignored
+  const upper = V.rows(summary, "tokens", "en", { "DEEPSEEK/deepseek-v4.1-flash": "deepseek-v4.1-flash", "hy4.1-flash": " " })
+  assert.deepEqual(upper.map((r) => r.name), ["deepseek-v4.1-flash", "hy4.1-flash"])
+  // no mapping, no merge
   const other = V.rows({ models: [{ model: "vendor-x/some-model", calls: 2, input: 10, output: 5, cost: 0 }] }, "tokens", "en")
   assert.equal(other[0].name, "vendor-x/some-model")
 })
