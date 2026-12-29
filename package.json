@@ -1,0 +1,19 @@
+{
+  "name": "magpie-page-usage-fork",
+  "version": "0.1.3-fork.1",
+  "description": "Fork of @magpie-community/page-usage: cache read as its own tile, Chinese 万/亿 units, vendor-prefixed model names merged",
+  "files": ["page", "README.md"],
+  "keywords": ["magpie", "magpie-page", "usage", "tokens", "cost"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/fly8848/magpie-page-usage.git" },
+  "magpie": {
+    "page": {
+      "title": "Usage glance",
+      "titles": { "zh": "用量速览", "zh-TW": "用量速覽", "ja": "使用量の概要", "de": "Nutzung im Überblick" },
+      "file": "page/index.html",
+      "icon": "page/icon.svg"
+    },
+    "permissions": ["usage:summary"],
+    "options": { "period": "today", "sort": "tokens" }
+  }
+}
