@@ -3,7 +3,7 @@
 Fork of [`@magpie-community/page-usage`](https://github.com/magpie-community/plugins/tree/main/packages/usage) (MIT), with small tweaks:
 
 - **Cache read is its own tile** — input, output and cache read are big numbers instead of small text under Token; the cache tile also shows the hit rate.
-- **Chinese units** — in a Chinese UI numbers from 10,000 use 万 and from 100,000,000 use 亿 (`249.8M → 2.5亿`).
+- **Same number format as Magpie's own count** — Chinese: 亿 from 1e8, 万 from 1e4 (`2.5 亿`, `68.1 万`); English: K/M/B.
 - **Model name mapping (aliases)** — a name in the plugin's `aliases` option is counted under the model it maps to, e.g. `{"deepseek/deepseek-v4.1-flash": "deepseek-v4.1-flash"}`. Nothing is merged unless you map it.
 
 ## Options

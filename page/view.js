@@ -22,23 +22,21 @@
     return String(lang || "").toLowerCase().startsWith("zh") ? TEXT.zh : TEXT.en;
   }
 
-  // 1234 → "1,234"; 1234567 → "1.23M"; in Chinese 249800000 → "2.5亿"
-  function trimZero(s) {
-    return s.includes(".") ? s.replace(/\.?0+$/, "") : s;
-  }
-
+  // Magpie's own count (app.js fmtN): in Chinese 249800000 → "2.5 亿",
+  // 681000 → "68.1 万"; in English 1.2M, 12M, 2.50B.
   function count(n, lang) {
     n = Number(n) || 0;
-    const a = Math.abs(n);
     if (String(lang || "").toLowerCase().startsWith("zh")) {
-      if (a >= 1e8) return trimZero((n / 1e8).toFixed(a >= 1e10 ? 1 : 2)) + "亿";
-      if (a >= 1e4) return trimZero((n / 1e4).toFixed(a >= 1e6 ? 0 : a >= 1e5 ? 1 : 2)) + "万";
-      return Math.round(n).toLocaleString("en-US");
+      if (n >= 1e8) return +(n / 1e8).toFixed(2) + " 亿";
+      if (n >= 1e4) return +(n / 1e4).toFixed(1) + " 万";
+      return String(n);
     }
-    if (a >= 1e9) return (n / 1e9).toFixed(a >= 1e10 ? 1 : 2) + "B";
-    if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e7 ? 1 : 2) + "M";
-    if (a >= 1e5) return (n / 1e3).toFixed(0) + "K";
-    return Math.round(n).toLocaleString("en-US");
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+    if (n >= 1e7) return Math.round(n / 1e6) + "M";
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+    if (n >= 1e5) return Math.round(n / 1e3) + "K";
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+    return String(n);
   }
 
   function money(n) {

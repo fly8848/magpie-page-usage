@@ -20,26 +20,26 @@ const summary = {
   ],
 }
 
-test("zh numbers use 万 and 亿 from 1e4 and 1e8", () => {
+test("numbers follow Magpie's built-in count (fmtN): 万/亿 in Chinese, K/M/B in English", () => {
   assert.deepEqual(
     [999, 12345, 123456, 1234567, 12345678, 127000000, 249800000, 4260000000].map((n) => V.count(n, "zh-CN")),
-    ["999", "1.23万", "12.3万", "123万", "1235万", "1.27亿", "2.5亿", "42.6亿"],
+    ["999", "1.2 万", "12.3 万", "123.5 万", "1234.6 万", "1.27 亿", "2.5 亿", "42.6 亿"],
   )
   assert.deepEqual(
     [999, 12345, 123456, 1234567, 12345678, 2.5e9].map((n) => V.count(n, "en")),
-    ["999", "12,345", "123K", "1.23M", "12.3M", "2.50B"],
+    ["999", "12.3K", "123K", "1.2M", "12M", "2.50B"],
   )
 })
 
 test("tiles show cache read as its own tile, not in small text", () => {
   const zh = V.tiles(summary, "zh-CN")
   assert.deepEqual(zh.map((t) => [t.key, t.label, t.value]), [
-    ["calls", "调用", "4.02万"],
+    ["calls", "调用", "4 万"],
     ["errors", "错误", "804"],
-    ["tokens", "Token", "2.5亿"],
-    ["input", "输入", "2.18亿"],
-    ["output", "输出", "3200万"],
-    ["cacheRead", "缓存读取", "42.6亿"],
+    ["tokens", "Token", "2.5 亿"],
+    ["input", "输入", "2.18 亿"],
+    ["output", "输出", "3200 万"],
+    ["cacheRead", "缓存读取", "42.6 亿"],
     ["cost", "费用", "$70.79"],
   ])
   assert.equal(zh[1].sub, "2% 的调用")
@@ -53,8 +53,8 @@ test("aliases option maps one model name to the model it is counted under", () =
   const aliases = { "deepseek/deepseek-v4.1-flash": "deepseek-v4.1-flash" }
   const rows = V.rows(summary, "tokens", "zh-CN", aliases)
   assert.deepEqual(rows.map((r) => r.name), ["deepseek-v4.1-flash", "hy4.1-flash"])
-  assert.equal(rows[0].value, "2亿")
-  assert.equal(rows[0].detail, "2.99万 调用")
+  assert.equal(rows[0].value, "2 亿")
+  assert.equal(rows[0].detail, "3 万 调用")
   // keys match without regard to case; an empty target is ignored
   const upper = V.rows(summary, "tokens", "en", { "DEEPSEEK/deepseek-v4.1-flash": "deepseek-v4.1-flash", "hy4.1-flash": " " })
   assert.deepEqual(upper.map((r) => r.name), ["deepseek-v4.1-flash", "hy4.1-flash"])
