@@ -23,7 +23,7 @@ h2 { font-size: 13px; font-weight: 600; margin: 0; }
 .seg button[aria-selected="true"] { color: var(--fg); background: var(--bg); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
 html[data-magpie-wall] .seg button[aria-selected="true"] { background: var(--card); }
 html[data-magpie-wall][data-theme="dark"] .seg button[aria-selected="true"] { background: rgba(255, 255, 255, .15); }
-.seg.small button { padding: 2px 8px; font-size: 12px; }
+
 /* as many across as fit; a narrow window wraps without a hole in a row */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 22px; }
 .tile { background: var(--pane); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }

@@ -20,6 +20,18 @@ const summary = {
   ],
 }
 
+const day = {
+  agents: [
+    { id: "omp", models: [
+      { model: "deepseek-v4.1-flash", input: 100000000, output: 12600000, cacheRead: 3000000000 },
+      { model: "hy4.1-flash", input: 16000000, output: 1500000, cacheRead: 400000 },
+    ] },
+    { id: "codex", models: [
+      { model: "deepseek/deepseek-v4.1-flash", input: 80000000, output: 7900000, cacheRead: 1000000000 },
+    ] },
+  ],
+}
+
 test("numbers follow Magpie's built-in count (fmtN): 万/亿 in Chinese, K/M/B in English", () => {
   assert.deepEqual(
     [999, 12345, 123456, 1234567, 12345678, 127000000, 249800000, 4260000000].map((n) => V.count(n, "zh-CN")),
@@ -31,40 +43,47 @@ test("numbers follow Magpie's built-in count (fmtN): 万/亿 in Chinese, K/M/B i
   )
 })
 
-test("tiles show cache read as its own tile, not in small text", () => {
+test("tiles are the token side only: Token, Input, Output and cache read", () => {
   const zh = V.tiles(summary, "zh-CN")
   assert.deepEqual(zh.map((t) => [t.key, t.label, t.value]), [
-    ["calls", "调用", "4 万"],
-    ["errors", "错误", "804"],
     ["tokens", "Token", "2.5 亿"],
     ["input", "输入", "2.18 亿"],
     ["output", "输出", "3200 万"],
     ["cacheRead", "缓存读取", "42.6 亿"],
-    ["cost", "费用", "$70.79"],
   ])
-  assert.equal(zh[1].sub, "2% 的调用")
-  assert.equal(zh[5].sub, "命中率 95%")
-  assert.equal(zh[2].sub, "")
+  assert.equal(zh[3].sub, "命中率 95%")
+  assert.equal(zh[0].sub, "")
 })
 
-test("aliases option maps one model name to the model it is counted under", () => {
+test("rows show Input, Output and cache rate; aliases merge one model's names", () => {
   // without the mapping the prefixed name is its own row
-  assert.deepEqual(V.rows(summary, "tokens", "zh-CN").map((r) => r.name), ["deepseek-v4.1-flash", "deepseek/deepseek-v4.1-flash", "hy4.1-flash"])
+  assert.deepEqual(V.rows(summary, day, "zh-CN").map((r) => r.name), ["deepseek-v4.1-flash", "deepseek/deepseek-v4.1-flash", "hy4.1-flash"])
   const aliases = { "deepseek/deepseek-v4.1-flash": "deepseek-v4.1-flash" }
-  const rows = V.rows(summary, "tokens", "zh-CN", aliases)
+  const rows = V.rows(summary, day, "zh-CN", aliases)
   assert.deepEqual(rows.map((r) => r.name), ["deepseek-v4.1-flash", "hy4.1-flash"])
-  assert.equal(rows[0].value, "2 亿")
-  assert.equal(rows[0].detail, "3 万 调用")
+  assert.deepEqual(
+    rows.map((r) => [r.input, r.output, r.cacheRate]),
+    [
+      // input 1.8e8, cache read 4e9 (both agents' entries summed) → 4e9/(4e9+1.8e8) = 96%
+      ["1.8 亿", "2050 万", "96%"],
+      // input 1.6e7, cache read 4e5 → 2.4%
+      ["1600 万", "150 万", "2%"],
+    ],
+  )
   // keys match without regard to case; an empty target is ignored
-  const upper = V.rows(summary, "tokens", "en", { "DEEPSEEK/deepseek-v4.1-flash": "deepseek-v4.1-flash", "hy4.1-flash": " " })
+  const upper = V.rows(summary, day, "en", { "DEEPSEEK/deepseek-v4.1-flash": "deepseek-v4.1-flash", "hy4.1-flash": " " })
   assert.deepEqual(upper.map((r) => r.name), ["deepseek-v4.1-flash", "hy4.1-flash"])
   // no mapping, no merge
-  const other = V.rows({ models: [{ model: "vendor-x/some-model", calls: 2, input: 10, output: 5, cost: 0 }] }, "tokens", "en")
+  const other = V.rows({ models: [{ model: "vendor-x/some-model", input: 10, output: 5 }] }, null, "en")
   assert.equal(other[0].name, "vendor-x/some-model")
+  // no day data → cache rate unknown, not 0%
+  assert.equal(other[0].cacheRate, "—")
+  // a model with no tokens is left out
+  assert.equal(V.rows({ models: [{ model: "idle", input: 0, output: 0 }] }, null, "en").length, 0)
 })
 
 test("an empty period has nothing to divide by", () => {
-  const t = V.tiles({ calls: 0, errors: 0, input: 0, output: 0, cacheRead: 0, cost: 0, models: [] }, "zh")
-  assert.deepEqual(t.map((x) => x.value), ["0", "0", "0", "0", "0", "0", "$0"])
-  assert.equal(V.rows({ models: [] }, "tokens", "zh").length, 0)
+  const t = V.tiles({ input: 0, output: 0, cacheRead: 0, models: [] }, "zh")
+  assert.deepEqual(t.map((x) => x.value), ["0", "0", "0", "0"])
+  assert.equal(V.rows({ models: [] }, null, "zh").length, 0)
 })
