@@ -50,7 +50,7 @@
       name.textContent = name.title = r.name;
       const num = document.createElement("span");
       num.className = "num";
-      num.textContent = `${t.input} ${r.input} · ${t.output} ${r.output} · ${t.cacheRate} ${r.cacheRate}`;
+      num.textContent = `${t.input} ${r.input} · ${t.output} ${r.output} · ${t.cache} ${r.cache} · ${t.cacheRate} ${r.cacheRate}`;
       const bar = document.createElement("span");
       bar.className = "bar";
       const fill = document.createElement("i");

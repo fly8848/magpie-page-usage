@@ -62,12 +62,12 @@ test("rows show Input, Output and cache rate; aliases merge one model's names", 
   const rows = V.rows(summary, day, "zh-CN", aliases)
   assert.deepEqual(rows.map((r) => r.name), ["deepseek-v4.1-flash", "hy4.1-flash"])
   assert.deepEqual(
-    rows.map((r) => [r.input, r.output, r.cacheRate]),
+    rows.map((r) => [r.input, r.output, r.cache, r.cacheRate]),
     [
       // input 1.8e8, cache read 4e9 (both agents' entries summed) → 4e9/(4e9+1.8e8) = 96%
-      ["1.8 亿", "2050 万", "96%"],
+      ["1.8 亿", "2050 万", "40 亿", "96%"],
       // input 1.6e7, cache read 4e5 → 2.4%
-      ["1600 万", "150 万", "2%"],
+      ["1600 万", "150 万", "40 万", "2%"],
     ],
   )
   // keys match without regard to case; an empty target is ignored
@@ -76,7 +76,8 @@ test("rows show Input, Output and cache rate; aliases merge one model's names", 
   // no mapping, no merge
   const other = V.rows({ models: [{ model: "vendor-x/some-model", input: 10, output: 5 }] }, null, "en")
   assert.equal(other[0].name, "vendor-x/some-model")
-  // no day data → cache rate unknown, not 0%
+  // no day data → cache amount and rate unknown, not 0
+  assert.equal(other[0].cache, "—")
   assert.equal(other[0].cacheRate, "—")
   // a model with no tokens is left out
   assert.equal(V.rows({ models: [{ model: "idle", input: 0, output: 0 }] }, null, "en").length, 0)

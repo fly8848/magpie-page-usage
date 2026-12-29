@@ -5,12 +5,12 @@
     en: {
       title: "Usage", today: "Today", "7d": "7 days", "30d": "30 days", models: "Models",
       tokens: "Tokens", input: "Input", output: "Output", cacheRead: "cache read", hitRate: "hit rate",
-      cacheRate: "cache rate", since: "Since", noCalls: "No calls in this period.", failed: "Couldn't read usage",
+      cache: "cache", cacheRate: "cache rate", since: "Since", noCalls: "No calls in this period.", failed: "Couldn't read usage",
     },
     zh: {
       title: "用量", today: "今天", "7d": "7 天", "30d": "30 天", models: "模型",
       tokens: "Token", input: "输入", output: "输出", cacheRead: "缓存读取", hitRate: "命中率",
-      cacheRate: "缓存率", since: "起始于", noCalls: "这段时间没有调用。", failed: "读取用量失败",
+      cache: "缓存", cacheRate: "缓存率", since: "起始于", noCalls: "这段时间没有调用。", failed: "读取用量失败",
     },
   };
   const PERIODS = ["today", "7d", "30d"];
@@ -105,7 +105,7 @@
     return by;
   }
 
-  // rows are the models, by tokens: [{ name, input, output, cacheRate, share }],
+  // rows are the models, by tokens: [{ name, input, output, cache, cacheRate, share }],
   // share being the bar's width, 0–1, of the first row's
   function rows(s, day, lang, aliases) {
     const cache = cacheReads(day, aliases);
@@ -118,6 +118,7 @@
         name: String(m.model || "?"),
         input: count(m.input, lang),
         output: count(m.output, lang),
+        cache: c == null ? "—" : count(c, lang),
         cacheRate: c == null ? "—" : percent(c, c + m.input),
         share: top > 0 ? of(m) / top : 0,
       };
